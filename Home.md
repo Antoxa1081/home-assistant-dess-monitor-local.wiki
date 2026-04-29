@@ -40,8 +40,35 @@ Fields:
 - **Host / IP address** — IP address of the bridge on your LAN.
 - **Port** — TCP port of the bridge (default `8899`).
 
-The bridge must be configured as a transparent TCP server; Home Assistant
-opens a connection and exchanges PI30 commands over it.
+#### Elfin bridge configuration
+
+Open the Elfin web UI (default `http://<bridge-ip>`) and configure the
+serial-to-TCP socket:
+
+- **Work mode** — `TCP Server`.
+- **Local port** — the same port you enter in Home Assistant
+  (default `8899`).
+- **Protocol** — **`None`**. Any non-`None` value (Modbus TCP, HTTPD client,
+  etc.) makes the bridge re-frame or proxy bytes and breaks the inverter
+  protocol.
+- **CLI** — **disabled**. Leaving the CLI enabled lets the bridge intercept
+  control sequences inside the data stream, which corrupts replies from
+  the inverter.
+
+Both options above are critical: with either of them on, requests will
+either time out or come back with garbled payloads.
+
+#### Serial port (Elfin → inverter)
+
+Match the bridge's serial settings to the inverter's interface:
+
+- **Baud rate** — `2400` for Axpert / Voltronic PI30 (ASCII `QPIGS`),
+  `9600` for Modbus RTU devices like SMG-II.
+- **Data bits / parity / stop bits** — `8 / None / 1` (typical default).
+- **Flow control** — `None`.
+
+If you don't see any data and the connection just hangs, the baud rate is
+the first thing to double-check.
 
 ### PI18 / InfiniSolar-V (`pi18`)
 
