@@ -10,27 +10,36 @@ Assistant:
 
 **Settings → Devices & Services → Add Integration → DESS Monitor Local**
 
-The setup wizard has three steps:
+The setup wizard has four steps:
 
 1. **Hub name** — any friendly name the device will appear under in Home
    Assistant.
-2. **Protocol** — how the inverter is reachable (see below).
-3. **Connection settings** — address, port and polling interval.
+2. **Protocol** — the command/data protocol spoken by the inverter or local
+   data source.
+3. **Transport** — how Home Assistant reaches that protocol.
+4. **Connection settings** — address, port and polling interval.
 
 All options can be changed later via **Configure** on the integration card —
 there is no need to remove and re-add it.
 
-## Supported protocols
+## Supported protocols and transports
 
-| Identifier | Description | Default port |
+| Protocol | Description | Supported transports |
 | --- | --- | --- |
-| `tcp_elfin` | Elfin TCP (Voltronic / Axpert PI30 over a Wi-Fi/Ethernet bridge) | `8899` |
-| `pi18` | PI18 / InfiniSolar-V over TCP | `8899` |
-| `modbus` | Modbus RTU over TCP (SMG-II) | `8899` |
-| `agent` | Local `solar-system-agent` (HTTP) | `8787` |
-| `serial` | Direct serial / USB (RS232) | — |
+| `voltronic` | Voltronic / Axpert PI30 | `tcp_elfin`, `serial`, `eybond` |
+| `pi18` | PI18 / InfiniSolar-V | `tcp`, `serial` |
+| `modbus` | Modbus RTU (SMG-II) | `tcp` |
+| `agent` | Local `solar-system-agent` | `agent_http` |
 
-### Elfin TCP (`tcp_elfin`)
+| Transport | Description | Default port |
+| --- | --- | --- |
+| `tcp_elfin` | Elfin / transparent TCP bridge | `8899` |
+| `tcp` | Plain TCP transport | `8899` |
+| `serial` | Direct serial / USB (RS232) | — |
+| `eybond` | EyBond / SmartESS Wi-Fi dongle reverse TCP transport | `8899` |
+| `agent_http` | HTTP transport for `solar-system-agent` | `8787` |
+
+### Voltronic over Elfin TCP (`voltronic` + `tcp_elfin`)
 
 For Voltronic / Axpert PI30 inverters connected through an Elfin
 Wi-Fi/Ethernet bridge (or a compatible transparent TCP bridge).
@@ -70,6 +79,16 @@ Match the bridge's serial settings to the inverter's interface:
 If you don't see any data and the connection just hangs, the baud rate is
 the first thing to double-check.
 
+### Voltronic over EyBond (`voltronic` + `eybond`)
+
+For EyBond / SmartESS Wi-Fi dongles. The dongle initiates a reverse TCP
+connection to Home Assistant, so the Home Assistant host must accept incoming
+connections on the configured port.
+
+See the dedicated setup guide:
+
+[EyBond / SmartESS Wi-Fi Dongle Transport Setup](EyBond-Transport-Setup.md)
+
 ### PI18 / InfiniSolar-V (`pi18`)
 
 For InfiniSolar-V and other models speaking PI18 over TCP.
@@ -79,7 +98,7 @@ Fields:
 - **Host / IP address** — IP of the device or bridge.
 - **Port** — TCP port (default `8899`).
 
-### Modbus RTU over TCP (`modbus`)
+### Modbus RTU over TCP (`modbus` + `tcp`)
 
 For SMG-II inverters and similar devices that expose Modbus RTU through a
 TCP bridge.
@@ -92,7 +111,7 @@ Fields:
 > If you use an RTU-over-TCP converter, make sure it works in transparent
 > mode (no RTU↔TCP frame translation).
 
-### Serial / USB (`serial`)
+### Serial / USB (`voltronic` + `serial`, `pi18` + `serial`)
 
 Direct RS232 connection — typically through the manufacturer's USB-to-RS232
 cable.
@@ -140,16 +159,18 @@ settings — no Home Assistant restart required.
 Connection settings are stored as a single `device` string. This is useful
 to know if you ever edit storage or YAML by hand.
 
-| Protocol | Format |
+| Protocol + transport | Format |
 | --- | --- |
-| `tcp_elfin` | `tcp://<host>:<port>` |
-| `pi18` | `pi18://<host>:<port>` |
-| `modbus` | `modbus://<host>:<port>` |
-| `agent` | `agent://<host>:<port>/<providerDeviceId>` |
-| `serial` | device path (e.g. `/dev/ttyUSB0` or `COM3`) |
+| `voltronic` + `tcp_elfin` | `tcp://<host>:<port>` |
+| `voltronic` + `serial` | device path (e.g. `/dev/ttyUSB0` or `COM3`) |
+| `voltronic` + `eybond` | `eybond://<bind_host>:<port>/<rs485_address>` |
+| `pi18` + `tcp` | `pi18://<host>:<port>` |
+| `pi18` + `serial` | `pi18-serial://<device_path>` |
+| `modbus` + `tcp` | `modbus://<host>:<port>` |
+| `agent` + `agent_http` | `agent://<host>:<port>/<providerDeviceId>` |
 
 Legacy entries stored as bare `host:port` without a scheme are interpreted
-as `tcp_elfin` — migration is automatic.
+as `voltronic` + `tcp_elfin` — migration is automatic.
 
 ## Troubleshooting
 
