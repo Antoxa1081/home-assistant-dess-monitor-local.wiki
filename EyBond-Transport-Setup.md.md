@@ -45,17 +45,17 @@ Open Home Assistant:
 
 Select **Voltronic / Axpert PI30**.
 
-![Choose protocol](images/eybond-step-1-protocol.png)
+<img src="https://raw.githubusercontent.com/Antoxa1081/home-assistant-dess-monitor-local/main/wiki/images/eybond-step-1-protocol.png" alt="Choose protocol" width="50%">
 
 ### 2. Choose Transport
 
 Select **EyBond / SmartESS Wi-Fi dongle**.
 
-![Choose transport](images/eybond-step-2-transport.png)
+<img src="https://raw.githubusercontent.com/Antoxa1081/home-assistant-dess-monitor-local/main/wiki/images/eybond-step-2-transport.png" alt="Choose transport" width="50%">
 
 ### 3. Configure Connection Settings
 
-![Connection settings](images/eybond-step-3-settings.png)
+<img src="https://raw.githubusercontent.com/Antoxa1081/home-assistant-dess-monitor-local/main/wiki/images/eybond-step-3-settings.png" alt="Connection settings" width="60%">
 
 Fields:
 
